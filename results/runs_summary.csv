@@ -1,0 +1,3 @@
+task_id,repo,condition,model,claude_version,started,duration_sec,timed_out,is_error,subtype,num_turns,total_cost_usd,files_changed,tests_summary,gold_tests_summary,new_failures_vs_gold,tests_pass_vs_gold
+pallets__flask-5014,pallets/flask,baseline,claude-sonnet-5-5,2.1.333,2026-12-05T18:38:35,7,False,False,success,3,0.030042399999999997,src/flask/blueprints.py,60 passed,60 passed,,Y
+pallets__flask-5014,pallets/flask,verify,claude-sonnet-5-5,2.1.333,2026-12-05T18:38:44,15,False,False,success,6,0.0451532,CHANGES.rst src/flask/blueprints.py tests/test_blueprints.py,60 passed,60 passed,,Y
