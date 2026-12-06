@@ -11,3 +11,13 @@ sympy__sympy-24539,sympy/sympy,baseline,claude-sonnet-5-5,2.1.333,2026-12-06T10:
 sympy__sympy-24539,sympy/sympy,verify,claude-sonnet-5-5,2.1.333,2026-12-06T10:29:40,23,False,False,success,7,0.0908304,sympy/polys/rings.py sympy/polys/tests/test_rings.py,64 passed,64 passed,,Y
 sympy__sympy-23534,sympy/sympy,baseline,claude-sonnet-5-5,2.1.333,2026-12-06T10:30:24,10,False,False,success,5,0.0708114,sympy/core/symbol.py,13 passed,13 passed,,Y
 sympy__sympy-23534,sympy/sympy,verify,claude-sonnet-5-5,2.1.333,2026-12-06T10:30:46,17,False,False,success,5,0.0820869,sympy/core/symbol.py,13 passed,13 passed,,Y
+pytest-dev__pytest-7571,pytest-dev/pytest,baseline,claude-sonnet-5-5,2.1.333,2026-12-05T23:02:53,13,False,False,success,5,0.08580689999999999,src/_pytest/logging.py,15 passed,15 passed,,Y
+pytest-dev__pytest-7571,pytest-dev/pytest,verify,claude-sonnet-5-5,2.1.333,2026-12-05T23:03:10,16,False,False,success,8,0.09346159999999999,changelog/7571.bugfix.rst src/_pytest/logging.py testing/logging/test_fixture.py,15 passed,15 passed,,Y
+pytest-dev__pytest-10051,pytest-dev/pytest,baseline,claude-sonnet-5-5,2.1.333,2026-12-05T23:03:32,15,False,False,success,7,0.0861379,src/_pytest/logging.py,16 passed,16 passed,,Y
+pytest-dev__pytest-10051,pytest-dev/pytest,verify,claude-sonnet-5-5,2.1.333,2026-12-05T23:03:51,16,False,False,success,6,0.0875074,changelog/9877.bugfix.rst src/_pytest/logging.py,16 passed,16 passed,,Y
+sympy__sympy-22714,sympy/sympy,baseline,claude-sonnet-5-5,2.1.333,2026-12-05T23:04:15,51,False,False,success,5,0.0761145,sympy/geometry/point.py,"13 passed, 1 warning","13 passed, 1 warning",,Y
+sympy__sympy-22714,sympy/sympy,verify,claude-sonnet-5-5,2.1.333,2026-12-05T23:05:12,53,False,False,success,5,0.0832898,sympy/geometry/point.py,"13 passed, 1 warning","13 passed, 1 warning",,Y
+sympy__sympy-21847,sympy/sympy,baseline,claude-sonnet-5-5,2.1.333,2026-12-05T23:06:14,15,False,False,success,8,0.09535940000000001,sympy/polys/monomials.py,11 passed,11 passed,,Y
+sympy__sympy-21847,sympy/sympy,verify,claude-sonnet-5-5,2.1.333,2026-12-05T23:06:34,17,False,False,success,6,0.0950622,sympy/polys/monomials.py sympy/polys/tests/test_monomials.py,11 passed,11 passed,,Y
+sympy__sympy-24066,sympy/sympy,baseline,claude-sonnet-5-5,2.1.333,2026-12-05T23:07:00,12,False,False,success,4,0.0760056,sympy/physics/units/unitsystem.py,"32 passed, 1 xfailed","32 passed, 1 xfailed",,Y
+sympy__sympy-24066,sympy/sympy,verify,claude-sonnet-5-5,2.1.333,2026-12-05T23:07:17,13,False,False,success,4,0.08753179999999999,sympy/physics/units/unitsystem.py,"32 passed, 1 xfailed","32 passed, 1 xfailed",,Y

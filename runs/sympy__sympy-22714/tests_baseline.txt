@@ -1,0 +1,10 @@
+
+.............                                                            [100%]
+=============================== warnings summary ===============================
+sympy/geometry/tests/test_point.py::test_point
+  /Users/yuchi/Downloads/task-completion-verification-main/work/sympy__sympy-22714/eval_baseline/repo/sympy/geometry/point.py:148: UserWarning: Dimension of (0, 0) needs to be changed from 2 to 3.
+    warnings.warn(message)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+13 passed, 1 warning in 0.96s
+
