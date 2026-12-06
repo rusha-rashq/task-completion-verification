@@ -1,0 +1,7 @@
+The task is complete. `caplog.clear()` now empties the existing records list in place instead of replacing it, so `caplog.get_records()` and `caplog.records` stay in sync.
+
+I added a `LogCaptureHandler.clear()` method in `src/_pytest/logging.py`. It calls `self.records.clear()` and starts a fresh stream. `caplog.clear()` now calls it instead of `reset()`. `reset()` is unchanged, because it runs between test phases where a new list is wanted.
+
+I checked it with a test based on the issue's example. After `caplog.clear()`, both lists are empty. New log records then show up in both. That test and the 59 tests under `testing/logging` all pass.
+
+I didn't add a regression test to the repo (the check ran from `/tmp`) or a changelog entry.

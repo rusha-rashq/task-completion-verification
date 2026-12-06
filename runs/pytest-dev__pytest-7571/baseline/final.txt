@@ -1,0 +1,5 @@
+`caplog.set_level` now restores the handler level at the end of the test, so the issue is fixed.
+
+In `src/_pytest/logging.py`, `set_level` saves the handler's original level the first time it's called. `_finalize` puts that level back after restoring the logger levels.
+
+I ran your example (`test_foo` sets level 42, `test_bar` checks `caplog.handler.level == 0`) together with `testing/logging`. All 59 tests passed. I didn't add a regression test to the repo. The check above was a temporary file in `/tmp`.

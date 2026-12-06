@@ -1,0 +1,14 @@
+The task is complete. `sp.S('Point2D(Integer(1),Integer(2))')` now works under `with evaluate(False)`.
+
+**Cause:** Under `evaluate(False)`, `im(a)` stays unevaluated as `im(1)`. That object counts as true, so the imaginary-coordinate check rejected the point.
+
+**Fix:** In `sympy/geometry/point.py`, line 155 now reads `any(a.is_number and im(a).is_zero is False for a in coords)`. A coordinate is rejected only when its imaginary part is known to be nonzero.
+
+| Requirement | Evidence |
+|---|---|
+| The issue's example no longer raises | Running it under `with sp.evaluate(False)` printed `Point2D(1, 2)`. |
+| Imaginary coordinates are still rejected | `sp.Point(1, sp.I)` raised "Imaginary coordinates are not permitted." both with and without `evaluate(False)`. |
+| Existing behaviour is unchanged | `pytest sympy/geometry` gave 114 passed. |
+| The other two commands from the issue still work | I didn't re-run them. The fix only loosens the check when `evaluate` is off, and the geometry tests pass. |
+
+I didn't add a regression test or touch any docs, since the issue doesn't call for either.

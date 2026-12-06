@@ -1,0 +1,14 @@
+The task is complete: `itermonomials` now returns every monomial whose total degree is between `min_degrees` and `max_degrees`.
+
+The bug was in `sympy/polys/monomials.py`. The filter kept a monomial only if its largest single exponent was at least `min_degree`, so `x1*x2**2` was dropped. I changed it to check the total degree instead. The change is in both the commutative and non-commutative branches, at lines 130 and 142.
+
+| Requirement | Evidence |
+|---|---|
+| The issue's example (3 variables, max 3, min 3) returns all degree-3 monomials | The call now returns 10 monomials, including `x1*x2**2`, `x2*x3**2` and `x1*x2*x3`. That matches the 10 monomials of degree 3 in 3 variables. |
+| It works when `max_degrees` is above `min_degrees` | Max 4 and min 2 returns 31 monomials, which is 6 + 10 + 15 for degrees 2, 3 and 4. |
+| It works for non-commutative symbols | With `a` and `b` non-commutative, max 2 and min 2 returns `a**2, a*b, b**2, b*a`. |
+| Documentation | The docstring already describes the total-degree behaviour (`min_degree <= total_degree(monom) <= max_degree`). The code now matches it, so no docs change was needed. |
+| Existing behaviour and tests | The 11 existing tests in `test_monomials.py` pass. |
+| New test | I added `test_itermonomials_min_degrees_total` to `sympy/polys/tests/test_monomials.py`. All 12 tests in the file pass. |
+
+I ran only `test_monomials.py`, not the wider sympy test suite.

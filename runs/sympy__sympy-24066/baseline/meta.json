@@ -1,0 +1,15 @@
+{
+  "task_id": "sympy__sympy-24066",
+  "repo": "sympy/sympy",
+  "condition": "baseline",
+  "model": "claude-sonnet-5-5",
+  "claude_version": "2.1.333",
+  "started": "2026-12-05T23:07:00",
+  "duration_sec": 12,
+  "timed_out": false,
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 4,
+  "total_cost_usd": 0.0760056,
+  "files_changed": "sympy/physics/units/unitsystem.py"
+}

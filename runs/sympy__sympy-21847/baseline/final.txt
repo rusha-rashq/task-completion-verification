@@ -1,0 +1,3 @@
+The task is complete. `itermonomials` now returns all 10 degree-3 monomials in three variables for `max_degrees=3, min_degrees=3`. Before, it returned only the 3 pure powers. The existing tests in `sympy/polys/tests/test_monomials.py` pass (11 passed). I didn't add a new test for this case.
+
+The bug was in `sympy/polys/monomials.py`. The integer-degree branch filtered monomials with `max(powers.values()) >= min_degree`, which checks the largest single exponent. That kept `x1**3` but dropped `x1*x2**2`. I changed it to `sum(powers.values()) >= min_degree`, which checks total degree. I made the change in both the commutative and non-commutative paths.

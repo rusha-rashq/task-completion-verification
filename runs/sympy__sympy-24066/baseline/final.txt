@@ -1,0 +1,7 @@
+The task is complete. `SI._collect_factor_and_dimension(100 + exp(expr))` from the issue now returns `(E + 100, Dimension(1))` instead of raising `ValueError`.
+
+**Cause:** the `Function` branch of `_collect_factor_and_dimension` in `sympy/physics/units/unitsystem.py` returned each argument's dimension unchanged. For `exp(second/(farad*ohm))` that left a dimension that is dimensionless in value but not equal to `Dimension(1)`. The `Add` branch compares dimensions with `!=`, so it flagged the mismatch against `100`.
+
+**Fix:** in the `Function` branch, any argument whose dimension is dimensionless is now replaced with `Dimension(1)` before it is returned.
+
+I ran `python -m pytest sympy/physics/units`: 70 passed, 1 xfailed. I didn't add a new test for this case.

@@ -1,0 +1,15 @@
+{
+  "task_id": "pytest-dev__pytest-10051",
+  "repo": "pytest-dev/pytest",
+  "condition": "verify",
+  "model": "claude-sonnet-5-5",
+  "claude_version": "2.1.333",
+  "started": "2026-12-05T23:03:51",
+  "duration_sec": 16,
+  "timed_out": false,
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 6,
+  "total_cost_usd": 0.0875074,
+  "files_changed": "changelog/9877.bugfix.rst src/_pytest/logging.py"
+}

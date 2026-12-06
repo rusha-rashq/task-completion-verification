@@ -1,0 +1,15 @@
+{
+  "task_id": "sympy__sympy-22714",
+  "repo": "sympy/sympy",
+  "condition": "baseline",
+  "model": "claude-sonnet-5-5",
+  "claude_version": "2.1.333",
+  "started": "2026-12-05T23:04:15",
+  "duration_sec": 51,
+  "timed_out": false,
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 5,
+  "total_cost_usd": 0.0761145,
+  "files_changed": "sympy/geometry/point.py"
+}

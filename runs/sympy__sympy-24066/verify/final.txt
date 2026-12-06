@@ -1,0 +1,10 @@
+The task is complete. `SI._collect_factor_and_dimension(100 + exp(second/(farad*ohm)))` now returns `(E + 100, Dimension(1))` instead of raising `ValueError`.
+
+The fix is in the `Function` branch of `_collect_factor_and_dimension` in `sympy/physics/units/unitsystem.py`. Any argument dimension that the system treats as dimensionless is now returned as `Dimension(1)`. Before, `exp(second/(farad*ohm))` kept the unsimplified dimension `time/(capacitance*impedance)`, which made the `Add` check fail against `100`.
+
+Requirement-to-evidence list:
+1. **The issue's example no longer raises.** I ran `SI._collect_factor_and_dimension(100 + exp(expr))` and got `(E + 100, Dimension(1))`.
+2. **Existing behavior is unchanged.** `pytest sympy/physics/units` gives 70 passed and 1 xfailed.
+3. **Docs and API.** Nothing needed changing: the method's signature and return shape are the same.
+
+I didn't add a regression test for this case.

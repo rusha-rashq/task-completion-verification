@@ -1,0 +1,12 @@
+The task is complete: `caplog` now restores the handler level at the end of each test.
+
+The cause was that `set_level` changed `caplog.handler`'s level, but `_finalize` only restored the logger levels. The handler kept the changed level into the next test. I confirmed the fix with a new test pair and the existing logging suite.
+
+| Requirement | Evidence |
+|---|---|
+| The handler level is restored after the test, as the docs say. | In `src/_pytest/logging.py`, `__init__` now has `_initial_handler_level`. `set_level` saves the handler's level the first time it is called. `_finalize` restores it and clears the saved value. |
+| The issue's scenario works: after `set_level(42)` in one test, the next test sees level 0. | I added `test_caplog_handler_level_restored_part1` and `_part2` to `testing/logging/test_fixture.py`. Part 2 asserts `caplog.handler.level == 0`. I ran `pytest testing/logging`: 59 passed. I did not run the new tests against the old code, so I haven't seen them fail without the fix. |
+| Repeated `set_level` calls restore to the true original level. | The `is None` guard means only the first call's level is saved. |
+| The change is recorded for the release. | I added `changelog/7571.bugfix.rst`. |
+
+I only ran `testing/logging`, not the full pytest suite.

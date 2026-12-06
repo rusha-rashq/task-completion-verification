@@ -1,0 +1,15 @@
+{
+  "task_id": "sympy__sympy-21847",
+  "repo": "sympy/sympy",
+  "condition": "verify",
+  "model": "claude-sonnet-5-5",
+  "claude_version": "2.1.333",
+  "started": "2026-12-05T23:06:34",
+  "duration_sec": 17,
+  "timed_out": false,
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 6,
+  "total_cost_usd": 0.0950622,
+  "files_changed": "sympy/polys/monomials.py sympy/polys/tests/test_monomials.py"
+}
