@@ -1,0 +1,3 @@
+I removed `follow_symlinks=False` from the `entry.is_dir(...)` call in `visit()` in `src/_pytest/pathlib.py` (line 561). Symlinked directories are now followed and collected, as they were before 6.1.0.
+
+I didn't run any tests or add a regression test. The task is complete as far as the code change goes, but it's untested.

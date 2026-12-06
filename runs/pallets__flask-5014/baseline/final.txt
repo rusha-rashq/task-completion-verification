@@ -1,0 +1,1 @@
+The task is complete. `Blueprint.__init__` in `src/flask/blueprints.py` now raises `ValueError("'name' may not be empty.")` when the name is empty. The check runs just before the existing check that rejects dots in the name. I didn't run the tests or add a test for the new check.

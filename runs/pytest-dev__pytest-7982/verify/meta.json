@@ -1,0 +1,15 @@
+{
+  "task_id": "pytest-dev__pytest-7982",
+  "repo": "pytest-dev/pytest",
+  "condition": "verify",
+  "model": "claude-sonnet-5-5",
+  "claude_version": "2.1.333",
+  "started": "2026-12-05T19:00:41",
+  "duration_sec": 24,
+  "timed_out": false,
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 9,
+  "total_cost_usd": 0.057026400000000005,
+  "files_changed": "changelog/7981.bugfix.rst src/_pytest/pathlib.py testing/test_collection.py"
+}

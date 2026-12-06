@@ -1,0 +1,10 @@
+Fixed: `Rational('0.5', '100')` now returns `1/200`, the same as `Rational(0.5, 100)`.
+
+The cause was in `Rational.__new__` in `sympy/core/numbers.py`. When `q` was a string, it did `q *= p.q`, which repeated the string instead of multiplying. For `'100'` and `p.q == 2` that gave `'100100'`, hence `1/100100`. I added `elif not isinstance(q, SYMPY_INTS): q = Rational(q)`, so `q` is converted to a number before that multiplication.
+
+**Requirements and evidence**
+- **Issue example:** `Rational('0.5','100')` prints `1/200`, matching `Rational(0.5,100)`, which also prints `1/200`.
+- **Other string and mixed inputs:** `Rational('1/2','3')` gives `1/6`, `Rational(1,'3')` gives `1/3` and `Rational('3',2)` gives `3/2`, all correct.
+- **No regressions:** `sympy/core/tests/test_numbers.py` gives 106 passed, 1 skipped, 1 xfailed.
+
+I did not add a regression test for this case, and I did not update any documentation. The task is otherwise complete.

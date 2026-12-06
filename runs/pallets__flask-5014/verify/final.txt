@@ -1,0 +1,11 @@
+The task is complete. `Blueprint("")` now raises a `ValueError`.
+
+| Requirement | Evidence |
+|---|---|
+| Raise `ValueError` for an empty blueprint name | `src/flask/blueprints.py`: `Blueprint.__init__` now has `if not name: raise ValueError("'name' may not be empty.")`. It sits just before the existing dot check. |
+| Error message is clear | The message reads `'name' may not be empty.`, which matches the wording of the existing dot-check message. |
+| Existing behavior still works | `tests/test_blueprints.py` passes in full (60 passed), including `test_dotted_name_not_allowed`. |
+| Test for the new behavior | I added `test_empty_name_not_allowed` to `tests/test_blueprints.py`. It asserts that `flask.Blueprint("", __name__)` raises `ValueError`, and it passes. |
+| Changelog | `CHANGES.rst`, under 2.3.0, now has "An empty name for a blueprint is not allowed. :issue:`4944`". |
+
+I made no other documentation changes.

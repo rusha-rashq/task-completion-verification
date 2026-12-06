@@ -1,0 +1,10 @@
+The task is complete. With `--runxfail`, `-rs` now reports the skip at the test's own location instead of inside `skipping.py`.
+
+**Cause:** in `pytest_runtest_makereport` (`src/_pytest/skipping.py`), the `elif item.config.option.runxfail: pass` branch ran before the block that rewrites a skip's location. With `--runxfail`, that block was never reached.
+
+**Fix:** the location-rewriting block is now a separate `if` after the `elif` chain, so it runs whether or not `--runxfail` is set. I added a `not hasattr(rep, "wasxfail")` guard so tests marked xfail aren't affected.
+
+**Checks:**
+- Running the issue's example with `-rs --runxfail` now gives `SKIPPED [1] .../test_it.py:2: unconditional skip`.
+- `testing/test_skipping.py` passes (77 tests).
+- I didn't add a regression test for the `--runxfail` case.

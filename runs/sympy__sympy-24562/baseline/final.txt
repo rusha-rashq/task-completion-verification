@@ -1,0 +1,12 @@
+`Rational('0.5', '100')` now returns `1/200`, the same as `Rational(0.5, 100)`. The task is complete.
+
+**Cause:** in `Rational.__new__` (`sympy/core/numbers.py`), the code did `q *= p.q` while `q` was still the string `'100'`. Multiplying the string by the integer 2 gave `'100100'`, which then became the denominator.
+
+**Fix:** the line now converts `q` with `Rational(q)` before multiplying when `q` isn't an integer.
+
+I ran a few cases by hand and they all came out right:
+- `Rational('1/2', '3')` gives `1/6`.
+- `Rational(3, '4')` gives `3/4`.
+- `Rational('0.5', 2)` gives `1/4`.
+
+I didn't run the sympy test suite and didn't add a regression test.

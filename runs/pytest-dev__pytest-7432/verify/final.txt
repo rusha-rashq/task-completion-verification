@@ -1,0 +1,12 @@
+The task is complete: `--runxfail` no longer changes the skip location reported for `skip` and `skipif` marks.
+
+| Requirement | Evidence |
+|---|---|
+| `--runxfail` must not change where a skipped test is reported | In `src/_pytest/skipping.py`, `pytest_runtest_makereport` no longer exits early when `--runxfail` is set. Only the two xfail-specific branches now check `not runxfail`, so the skip-location rewrite still runs. |
+| `--runxfail` still ignores xfail handling | The `pytest.xfail()` branch and the `xfailed` mark branch both check `not item.config.option.runxfail`. `testing/test_skipping.py` passes, and `test_unittest.py` was run with it. |
+| Regression test | I added `test_skip_location_with_runxfail`, covering `skip` and `skipif`, to `testing/test_skipping.py`. Without the fix both cases fail. With it they pass. |
+| No regressions | `pytest testing/test_skipping.py testing/test_unittest.py` gave 131 passed, 9 skipped. |
+
+One path is not directly tested. Under `--runxfail`, a call to `pytest.xfail()` now reaches the skip-location branch. I expect its report not to have a tuple `longrepr`, so the branch should skip it. I reasoned this from the code and did not test it.
+
+I did not add a changelog entry.

@@ -1,0 +1,8 @@
+The task is complete: `requests.get("http://.example.com")` now raises `InvalidURL: URL has an invalid label.` instead of `UnicodeError`. I did not add a regression test.
+
+Requirement-to-evidence list:
+- **Raise `InvalidURL` rather than `UnicodeError`, with the message "URL has an invalid label."**
+  - I changed `requests/models.py` (around line 406). The existing `*` check now also rejects hosts that start with `.`: `host.startswith((u'*', u'.'))`.
+  - Running `requests.get("http://.example.com")` printed `InvalidURL URL has an invalid label.`
+- **Existing behavior unchanged.** `http://*.example.com` still raises the same `InvalidURL` message. The 50 URL- and IDNA-related tests I selected from `tests/test_requests.py` pass; I did not run the full test suite.
+- **Documentation.** The issue doesn't ask for any, and I made no docs change.

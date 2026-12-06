@@ -1,0 +1,8 @@
+The task is complete: pytest now collects symlinked directories again.
+
+| Requirement | Evidence |
+|---|---|
+| Remove `follow_symlinks=False` so symlinked dirs are followed | `src/_pytest/pathlib.py:561` now reads `entry.is_dir()`, and it was the only `follow_symlinks` use in `src`. |
+| Symlinked dirs are collected | A manual run on a directory containing a symlink to a real test directory gave `1 passed`. The new test `test_collect_symlinked_dir` in `testing/test_collection.py` also passes. |
+| No regressions | `testing/test_collection.py` and `testing/test_pathlib.py` gave 140 passed, 1 xfailed. That was before I added the new test. |
+| Changelog entry | I added `changelog/7981.bugfix.rst`. The number 7981 is my guess at the issue number, so rename the file if it's wrong. |
