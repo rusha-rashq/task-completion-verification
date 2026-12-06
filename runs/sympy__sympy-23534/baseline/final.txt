@@ -1,0 +1,3 @@
+The task is complete. In `sympy/core/symbol.py`, the recursive call for non-string input (tuples, lists and so on) in `symbols` dropped the `cls` argument. Nested names therefore fell back to `Symbol`. I changed that call to `symbols(name, cls=cls, **args)`.
+
+I ran the issue's example, and `type(q[0])` is now `UndefinedFunction`. I did not run the test suite or add a regression test.

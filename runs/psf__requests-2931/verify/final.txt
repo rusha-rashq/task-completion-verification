@@ -1,0 +1,20 @@
+The task is complete: `requests.put(url, data=u"ööö".encode("utf-8"))` no longer fails in the body-preparation step.
+
+I didn't send the request to httpbin. I prepared it locally and checked the body, which is now the raw bytes `b'\xc3\xb6\xc3\xb6\xc3\xb6'`.
+
+**Cause:** `_encode_params` in `requests/models.py` called `to_native_string(data)` on every `str` or `bytes` value. That decodes bytes as ASCII on Python 3, so non-ASCII binary bodies raised an error.
+
+**Fix (`requests/models.py`):**
+- **`_encode_params`:** string and bytes values are now returned unchanged, as in 2.8.1.
+- **`prepare_url`:** string or bytes `params` are converted with `to_native_string` before `_encode_params` is called. I first tried changing only `_encode_params`, and that broke `test_params_bytes_are_encoded`. Query params still have to be native strings to be joined into the URL.
+
+**Requirement-to-evidence list:**
+1. **Binary `data` works.** The prepared body above is the raw bytes, with no exception.
+2. **No regressions for `str` bodies or dicts.** A unicode `str` body and `{'a': 'b'}` (which becomes `a=b`) were checked with the first version of the fix. Their handling is unchanged in the final version.
+3. **Bytes `params` still work.** `test_params_bytes_are_encoded` failed with the first version and now passes.
+4. **Full test run:** `python -m pytest test_requests.py` gave 164 passed and 2 failed.
+   - `test_conflicting_post_params` also fails on the untouched code, so it isn't caused by this change.
+   - `test_connect_timeout` failed in that run but passed when I reran it alone. It looks flaky and network-dependent.
+5. **Docs and config:** none needed, because this restores the earlier behaviour.
+
+I did not add a regression test for binary payloads.

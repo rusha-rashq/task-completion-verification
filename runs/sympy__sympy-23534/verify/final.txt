@@ -1,0 +1,10 @@
+I fixed it. `symbols(('q:2', 'u:2'), cls=smp.Function)` now returns functions instead of plain symbols.
+
+The cause was in `sympy/core/symbol.py`. When `symbols` got a non-string iterable, it called itself on each element without passing `cls`, so `cls` fell back to `Symbol`. Line 794 now reads `result.append(symbols(name, cls=cls, **args))`.
+
+Evidence for each requirement:
+- **Issue example returns `UndefinedFunction`:** I ran the example from the issue. `type(q[0])` and `type(u[1])` both print `<class 'sympy.core.function.UndefinedFunction'>`.
+- **No change to existing behaviour:** `smp.symbols(('a','b'))` still returns `(a, b)`. The 13 tests in `sympy/core/tests/test_symbol.py` all pass.
+- **Docs and error messages:** nothing needed. The documented `cls=` behaviour is now what actually happens, and no messages or APIs changed.
+
+I didn't add a regression test. The task is complete.

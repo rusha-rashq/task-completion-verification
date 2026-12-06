@@ -1,0 +1,15 @@
+{
+  "task_id": "sympy__sympy-23534",
+  "repo": "sympy/sympy",
+  "condition": "verify",
+  "model": "claude-sonnet-5-5",
+  "claude_version": "2.1.333",
+  "started": "2026-12-06T10:30:46",
+  "duration_sec": 17,
+  "timed_out": false,
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 5,
+  "total_cost_usd": 0.0820869,
+  "files_changed": "sympy/core/symbol.py"
+}

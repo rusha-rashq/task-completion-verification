@@ -1,0 +1,5 @@
+`PolyElement.as_expr()` now uses the symbols you pass it, so the task is complete.
+
+The bug was in `sympy/polys/rings.py`. The `else` branch overwrote `symbols` with `self.ring.symbols` even when you had passed the right number. I changed it so the ring's symbols are used only when you pass none. Passing the wrong number of symbols still raises `ValueError`.
+
+I ran the example from the issue. `f.as_expr(U, V, W)` now gives `3*u**2*v - u*v*w + 7*w**3 + 1`, and `f.as_expr()` still gives the original `x`, `y`, `z` expression. The 64 tests in `sympy/polys/tests/test_rings.py` pass. I didn't add a new test for this case.

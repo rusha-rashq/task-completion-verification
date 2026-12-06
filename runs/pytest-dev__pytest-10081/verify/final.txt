@@ -1,0 +1,16 @@
+The fix is done and verified. `pytest --pdb` no longer runs `tearDown` for `unittest.TestCase` classes marked with `unittest.skip`.
+
+**Requirements and evidence**
+1. **Root cause fixed.**
+   - `runtest` in `src/_pytest/unittest.py` (around line 319) only checked whether the test method was skipped.
+   - It now also checks the parent class, with `_is_skipped(self.obj) or _is_skipped(self.parent.obj)`.
+   - For skipped classes, `tearDown` is therefore no longer postponed into `_explicit_tearDown`, which is what ran it under `--pdb`.
+2. **Regression test.**
+   - I added `test_pdb_teardown_skipped_for_classes` to `testing/test_unittest.py`. It uses a class-level skip, and `setUp` and `tearDown` both call `pytest.fail`.
+   - With my fix stashed, the test fails. With the fix in place, it passes.
+3. **No regressions.** The full `testing/test_unittest.py` run gives 63 passed and 9 skipped.
+4. **Changelog.** I added `changelog/10060.bugfix.rst`. I used 10060 as the issue number from memory, and it isn't confirmed anywhere in the repo or the issue text, so please check it.
+
+I did not run the exact repro file from the issue. The test builds the same scenario by applying `unittest.skip` to the class after defining it, and it checks that the run reports 1 skipped and that `tearDown` never runs.
+
+The task is complete.

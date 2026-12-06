@@ -1,0 +1,12 @@
+The task is complete: `capfd.readouterr()` now keeps `\r` instead of turning it into `\n`.
+
+The cause was in `src/_pytest/capture.py`. The temporary file that captures fd output was a text wrapper using the default newline translation. I passed `newline=""` to it so `\r` is stored as written.
+
+| Requirement | Evidence |
+|---|---|
+| The issue's reproducer passes (`out.endswith('\r')`) | I ran it as a standalone test and it passed (`1 passed`). |
+| No regressions in capture behaviour | `testing/test_capture.py` gives 124 passed, 1 skipped, 1 xfailed, before the new test was added. |
+| Regression test added | `test_capfd_preserves_carriage_return` at the end of `testing/test_capture.py` passes. |
+| Changelog entry | `changelog/7517.bugfix.rst`. I guessed the number 7517, so rename the file if the issue has a different number. |
+
+I didn't run the full test suite, only `testing/test_capture.py`.

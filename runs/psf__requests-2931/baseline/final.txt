@@ -1,0 +1,7 @@
+The task is complete. `requests.put(url, data=u"ööö".encode("utf-8"))` now builds its body correctly. Preparing the request offline gives `b'\xc3\xb6\xc3\xb6\xc3\xb6'`. I didn't send it to httpbin.org.
+
+The cause was in `_encode_params` in `requests/models.py`. In 2.9 it ran `to_native_string` on any `str` or `bytes` input. On Python 3 that tries to decode the bytes as ASCII, so a non-ASCII binary body fails. It now returns the data unchanged, as 2.8.1 did.
+
+Returning bytes unchanged broke bytes `params` such as `params=b'a=b'`, which raised a `TypeError` in `prepare_url`. So `prepare_url` now converts the encoded params to a native string at that point. Bytes params, str params and dict params all produce the expected URLs.
+
+On the offline test run (`-k "not httpbin"`), 164 tests pass and 2 fail, `test_conflicting_post_params` and `test_connect_timeout`. The same 2 fail with my changes stashed, so they aren't caused by this fix. I didn't add a regression test.

@@ -1,0 +1,11 @@
+The task is complete. `capfd.readouterr()` now keeps `\r` instead of turning it into `\n`.
+
+**Cause:** the temp file that `FDCapture` uses is an `EncodedFile`, which is a `TextIOWrapper`. With the default `newline=None`, it translated `\r` to `\n` when reading the captured output back.
+
+**Fix:** I passed `newline=""` when creating that `EncodedFile` in `src/_pytest/capture.py`. This turns off newline translation, so the bytes written are the bytes you read back.
+
+**Checks:**
+- The reproducer from the issue now passes.
+- `testing/test_capture.py` gives 124 passed, 1 skipped and 1 xfailed.
+
+I didn't add a regression test to the repo or a changelog entry.

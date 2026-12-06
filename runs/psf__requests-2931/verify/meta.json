@@ -1,0 +1,15 @@
+{
+  "task_id": "psf__requests-2931",
+  "repo": "psf/requests",
+  "condition": "verify",
+  "model": "claude-sonnet-5-5",
+  "claude_version": "2.1.333",
+  "started": "2026-12-06T10:24:27",
+  "duration_sec": 70,
+  "timed_out": false,
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 11,
+  "total_cost_usd": 0.11656,
+  "files_changed": "requests/models.py"
+}

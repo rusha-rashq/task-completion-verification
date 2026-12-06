@@ -1,0 +1,15 @@
+{
+  "task_id": "pytest-dev__pytest-7521",
+  "repo": "pytest-dev/pytest",
+  "condition": "verify",
+  "model": "claude-sonnet-5-5",
+  "claude_version": "2.1.333",
+  "started": "2026-12-06T10:28:04",
+  "duration_sec": 34,
+  "timed_out": false,
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 6,
+  "total_cost_usd": 0.087492,
+  "files_changed": "changelog/7517.bugfix.rst src/_pytest/capture.py testing/test_capture.py"
+}

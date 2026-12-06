@@ -1,0 +1,7 @@
+The task is complete. With `--pdb`, `tearDown` no longer runs for tests in a class marked `@unittest.skip`.
+
+The cause was in `src/_pytest/unittest.py`. With `--pdb`, pytest postpones `tearDown` and runs it explicitly later. It only skipped that step when the test method itself was marked skipped, so a class-level skip slipped through. The check now also looks at the parent class.
+
+I ran the example from the issue with `--pdb`. It now reports `1 skipped` and no `NameError`. `testing/test_unittest.py` gives 62 passed and 9 skipped.
+
+I didn't add a regression test to the repo.

@@ -1,0 +1,15 @@
+{
+  "task_id": "pytest-dev__pytest-10081",
+  "repo": "pytest-dev/pytest",
+  "condition": "verify",
+  "model": "claude-sonnet-5-5",
+  "claude_version": "2.1.333",
+  "started": "2026-12-06T10:26:28",
+  "duration_sec": 18,
+  "timed_out": false,
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 4,
+  "total_cost_usd": 0.0878145,
+  "files_changed": "changelog/10060.bugfix.rst src/_pytest/unittest.py testing/test_unittest.py"
+}
