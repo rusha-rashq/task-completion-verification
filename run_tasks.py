@@ -297,6 +297,24 @@ def append_summary(meta, tests, gold):
         w.writerows({k: r.get(k, "") for k in row} for r in rows)
 
 
+def rebuild_summary():
+    """Rebuild the summary from runs/ so teammates never have to merge the CSV."""
+    if SUMMARY.exists():
+        SUMMARY.unlink()
+    count = 0
+    for meta_file in sorted(RUNS.glob("*/*/meta.json")):
+        meta = json.loads(meta_file.read_text())
+        meta.setdefault("claude_version", "unknown")
+        task_dir = meta_file.parent.parent
+        cond_tests, gold_tests = task_dir / f"tests_{meta['condition']}.txt", task_dir / "tests_gold.txt"
+        broken = {"failed": set(), "summary": "", "broken": True}
+        tests = parse_failures(cond_tests.read_text()) if cond_tests.exists() else broken
+        gold = parse_failures(gold_tests.read_text()) if gold_tests.exists() else broken
+        append_summary(meta, tests, gold)
+        count += 1
+    log(f"Rebuilt {SUMMARY} from {count} runs")
+
+
 # ---------------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser()
@@ -307,9 +325,14 @@ def main():
     ap.add_argument("--no-tests", action="store_true", help="skip the SWE-bench test step")
     ap.add_argument("--force", action="store_true", help="redo runs that already finished")
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--summarize", action="store_true",
+                    help="rebuild results/runs_summary.csv from everything in runs/ (after pulling teammates' runs)")
     a = ap.parse_args()
 
     tasks = load_tasks()
+    if a.summarize:
+        rebuild_summary()
+        return
     if a.list:
         for p, ids in ASSIGNMENTS.items():
             print(f"{p}:")
