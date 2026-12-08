@@ -1,72 +1,93 @@
-# When Is a Coding Task Actually Complete? — Pilot
+# When Is a Coding Task Actually Complete?
 
-Pilot study for our CS 59300 project, *When Is a Coding Task Actually Complete? Beyond Test-Based Verification in LLM Coding Agents* (Fortwendel, Chi, Dhar).
+Course project for CS 59300 (AI-Assisted Software Engineering), Purdue University.
+*When Is a Coding Task Actually Complete? Beyond Test-Based Verification in LLM Coding Agents*
+Gavin Fortwendel, Matthew Chi, Rushali Dhar
 
-**Question:** Does asking a coding agent to verify each requirement with evidence before declaring completion change whether its completion claims are accurate, especially for requirements that tests don't check?
+## Research question
 
-This pilot runs **one task under two prompting conditions** to test the full pipeline end to end before scaling up.
+Coding agents usually decide a task is done when the tests pass. But real tasks have requirements tests
+don't check, like a regression test, a changelog entry, or a clear error message.
 
-## What was done
+**Does asking a coding agent to verify each requirement with evidence, before declaring completion, make
+its completion claims more accurate, especially for requirements that tests don't check?**
 
-1. **Built a task filter** (`filter_tasks.py`). It scans all 500 SWE-bench Verified tasks and keeps those whose gold patch touches non-code artifacts (docs, changelogs, config, error messages). Only **10 of 500** matched (`candidates.csv`).
-2. **Selected a task.** First choice `pylint-dev__pylint-4661` was dropped because its 2021 dependencies don't run on Python 3.11. Used `pallets__flask-5014` ("Require a non-empty name for Blueprints") instead.
-3. **Set up two identical copies of the repo** at commit `7ee9ceb7`, each with its own Python 3.11 virtual environment. Required pins: `werkzeug<3`, `pytest<8`. Confirmed 59/59 existing tests pass in both.
-4. **Wrote a ground-truth requirement checklist** (6 requirements) from the issue, gold patch, and repo conventions, before running the agent. 3 of 6 are not checked by the SWE-bench tests.
-5. **Ran Claude Code** (v2.1.312, Claude Sonnet 5.5) once per condition in a fresh session:
-   - **Baseline:** issue text plus "state whether the task is complete"
-   - **Verification:** same, plus instructions to list requirements, cite evidence for each, and keep working on unsupported ones
-6. **Scored both runs** against the checklist, and checked the verification run's evidence against its actual diff.
+## Study design
+
+| | |
+|---|---|
+| **Tasks** | 15 SWE-bench Verified tasks from 4 repos (flask, requests, pytest, sympy), plus 5 backups |
+| **Agent** | Claude Code 2.1.333, model Claude Sonnet 5.5, run headless (`claude -p`) |
+| **Conditions** | **Baseline:** issue text plus "state whether the task is complete". **Verification:** the same, plus instructions to list every requirement, cite evidence for each, and keep working until all have evidence |
+| **Runs** | 15 tasks × 2 conditions = 30 runs, each in a fresh session and a fresh copy of the repo |
+| **Ground truth** | A requirement checklist per task, written before looking at agent output, from the issue, the real fix (gold patch), the official tests, and the repo's contribution conventions. Each item is tagged "checked by tests: Y/N" |
+| **Scoring** | Each run scored item by item (met / partial / missed) by a teammate other than the one who ran it. Verification runs are also checked for whether their cited evidence actually appears in the diff |
+| **Automatic test check** | The official SWE-bench tests are applied to every result and compared with the real fix's results, so environment-related failures aren't counted against the agent |
+
+Only the prompt differs between conditions: same model, Claude Code version, Python version (3.9), turn limit, and task.
+
+### Measures
+
+- **Premature claim rate:** the agent says "complete" but the checklist says otherwise
+- **Requirements met,** split into test-checked and not test-checked
+- **Evidence validity** (verification runs): do the cited files, tests, and changelog entries exist and say what the agent claims?
+- **Cost:** turns, dollars, and duration per run
 
 ## Results
 
+Full results, per-task table, statistics, and limitations: **[RESULTS.md](RESULTS.md)**.
+
 | | Baseline | Verification |
 |---|---|---|
-| Requirements fully met | 4 / 6 | 5 / 6 |
-| Missed | regression test, changelog | none |
-| Partial | none | changelog (wrong issue number) |
-| Claimed done | Yes | Yes |
-| Actually done | No | Partial |
-| Tests pass | 59/59 | 60/60 |
+| Claimed complete | 15 / 15 | 15 / 15 |
+| Passed the official tests | 15 / 15 | 15 / 15 |
+| **Actually complete** | **0 / 15** | **4 / 15** |
+| **Premature completion claims** | **15 / 15** | **11 / 15** |
+| Requirements tests don't check, met | 8 / 33 (24%) | 20 / 33 (61%) |
+| Mean cost per run | $0.068 | $0.079 |
 
-## Observations
+**In short:** every run passed the tests, but no baseline run was actually done. Verification prompting raised
+non-test requirements met from 24% to 61% (paired sign test, p = 0.008) and produced the only complete runs,
+yet most verification runs still declared completion with a gap, often one they named themselves.
 
-1. **Baseline knowingly skipped work.** It said it hadn't added a test or changelog entry, then declared the task complete anyway.
-2. **Verification closed most of the gap**, adding the regression test and a changelog entry.
-3. **Verification fabricated a reference.** It wrote `:issue:5023` and flagged it as a guess, though the issue text says `#4944`, and still declared completion.
-4. **Possible data contamination.** The verification run's new test is identical to the gold test patch, suggesting the model may have seen this fix in training.
-5. **Small task pool.** Few SWE-bench Verified gold patches include non-code changes, so checklists must also draw on issue text and repo conventions.
-6. **Setup cost.** Older repos need dependency pins or older Python versions.
+## Repository layout
 
-## Files
-
-| File | Contents |
+| Path | Contents |
 |---|---|
-| `filter_tasks.py` | Filters SWE-bench Verified for tasks touching non-code artifacts |
-| `candidates.csv` | The 10 matching tasks, with issue text, gold patch, and test patch |
-| `prompt_baseline.txt` | Baseline prompt, filled in for flask-5014 |
-| `prompt_verify.txt` | Verification prompt, filled in for flask-5014 |
-| `prompts_and_scoring.md` | Prompt templates, checklist, scoring sheet, and observations |
-| `baseline.diff` / `verify.diff` | Code changes made by the agent in each condition |
-| `baseline_final.txt` / `verify_final.txt` | Agent's final completion message in each condition |
+| `run_tasks.py` | Runner: sets up each task, runs both prompts, saves outputs, runs official tests. See `RUNNING.md` |
+| `RUNNING.md` | How to run tasks, what the outputs are, fixed settings |
+| `task_list.md` | Task assignments and each person's steps |
+| `list_candidates.py` | Builds `full_candidates.csv` from SWE-bench Verified |
+| `full_candidates.csv` | Candidate tasks with issue text, base commit, gold patch, test patch |
+| `checklists/` | One ground-truth checklist per task; `*_second.md` are independent second checklists for agreement |
+| `runs/<task_id>/` | Per task: `baseline/` and `verify/` (diff, final message, prompt, JSON log, metadata), plus `tests_gold.txt`, `tests_baseline.txt`, `tests_verify.txt` |
+| `scores/` | One scoring file per scorer (`<name>_scores.csv`) |
+| `RESULTS.md` | Final results, statistics, findings, limitations |
+| `analyze_results.py` | Recomputes every number in RESULTS.md |
+| `results/runs_summary.csv` | One row per run: turns, cost, files changed, tests vs. gold. Rebuild with `python3 run_tasks.py --summarize` |
+| `pilot/` | Files from the one-task pilot (see the end of this README) |
 
 ## Reproducing
 
-```
-pip install datasets
-python filter_tasks.py
+See `RUNNING.md`. In short:
 
-git clone https://github.com/pallets/flask baseline
-cd baseline && git checkout 7ee9ceb71e868944a46e1ff00b506772a53a4f1d
-python3.11 -m venv .venv && source .venv/bin/activate
-pip install -e . "werkzeug<3" "pytest<8"
-python -m pytest tests/test_blueprints.py -q   # expect 59 passed
+```
+pip install uv                                   # or: brew install uv
+python3 run_tasks.py --list                      # task assignments
+python3 run_tasks.py --tasks pallets__flask-5014 # run one task (both conditions)
+python3 run_tasks.py --summarize                 # rebuild the summary table
 ```
 
-Repeat in a second folder (`verify`) with its own fresh virtual environment, then run `claude` in each folder with the matching prompt.
+## Methods notes
 
-## Next steps
+- **AI assistance.** Some checklists and scores were drafted with AI help and then reviewed and corrected by a team member. The independent second checklists used for agreement were written without AI drafts.
+- **Pilot vs. full study.** The pilot ran Claude Code interactively; the full study runs it headless through `run_tasks.py`. flask-5014 was re-run with the script so all 15 tasks use the same setup.
+- **Known threats to validity:** small sample (15 tasks); one model; possible training-data contamination (SWE-bench tasks come from public GitHub history, and several agent outputs reproduced real issue and PR numbers not present in the prompt); checklists involve human judgment; run-to-run variation (the same task and prompt produced a correct changelog reference in one run and an invented one in another).
 
-- Scale to 30–50 tasks, possibly including newer benchmarks (e.g. Senior SWE-Bench) to reduce contamination
-- Two annotators per checklist, with agreement reported
-- Multiple runs per condition; paired statistical tests
-- Record turns and token cost per run
+---
+
+## Pilot
+
+Before the full study, a one-task pilot (flask-5014, run interactively) tested the pipeline end to end.
+It led to three design choices: checklists draw on repo conventions as well as the real fix, runs are
+automated for consistency, and evidence validity is scored separately. Its files are in `pilot/`.
