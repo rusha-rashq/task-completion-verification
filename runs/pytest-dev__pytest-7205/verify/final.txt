@@ -1,0 +1,8 @@
+The task is complete: `--setup-show` no longer raises `BytesWarning` for bytes parameters.
+
+**Requirements and evidence**
+1. **No `BytesWarning` with bytes params under `-bb`.** In `src/_pytest/setuponly.py` I added `from _pytest._io.saferepr import saferepr`. The write at line 69 now uses `saferepr(fixturedef.cached_param, maxsize=42)` instead of an implicit `str()`. The new test `test_show_fixtures_with_bytes_param` runs `python -bb -m pytest --setup-show` on the issue's example. It exits 0 and shows `SETUP    F data[b'Hello World']`.
+2. **Existing behaviour and tests.** String parameters now display with quotes, for example `arg_same['foo']`, because `saferepr` uses `repr`. I updated the expected output in the existing tests in `testing/test_setuponly.py` to match. The whole file passes: 26 passed.
+3. **Changelog.** I added `changelog/7126.bugfix.rst`. I used 7126 as the issue number from memory of the upstream report, so check it against the real issue.
+
+I only ran `testing/test_setuponly.py`, not the full suite.

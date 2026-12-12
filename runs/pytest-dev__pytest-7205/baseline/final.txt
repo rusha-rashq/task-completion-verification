@@ -1,0 +1,7 @@
+`--setup-show` no longer raises `BytesWarning` on bytes parameters, and the task is complete. I ran the issue's example under `python -bb` and it now passes, printing `SETUP    F data[b'Hello World']`. `testing/test_setuponly.py` passes (26 tests). I didn't run the rest of the suite.
+
+The fix is in `src/_pytest/setuponly.py`. It now formats the parameter with `saferepr(..., maxsize=42)` instead of `str.format`, as the issue suggested.
+
+String parameters now show up quoted, for example `arg_same['foo']` instead of `arg_same[foo]`. I updated three existing expectations in `testing/test_setuponly.py` to match.
+
+I added a regression test that runs pytest under `-bb` in a subprocess. I also added a changelog entry, `changelog/7126.bugfix.rst`. I took 7126 as the issue number from the filename convention without checking it, so please confirm it.

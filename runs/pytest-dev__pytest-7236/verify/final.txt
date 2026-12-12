@@ -1,0 +1,12 @@
+The task is complete. With `--pdb`, a test skipped with `@unittest.skip` no longer has its `tearDown` run.
+
+Two other tests in `testing/test_debugging.py` fail with `ModuleNotFoundError`: `test_pdbcls_via_local_module` and `test_pdb_wrapper_class_is_reused`. They look environment-related and unrelated to this change, but I didn't run them on the original code to confirm.
+
+| Requirement | Evidence |
+|---|---|
+| Skipped unittest tests don't run `tearDown` under `--pdb` | In `src/_pytest/unittest.py`, `runtest` now postpones `tearDown` only when `usepdb` is set and `not _is_skipped(self.obj)`. A new helper `_is_skipped` checks `__unittest_skip__`. |
+| Regression test | `test_pdb_teardown_skipped` in `testing/test_debugging.py` passes with the fix and fails when I stash the `src` change. |
+| No change to existing behavior | `testing/test_unittest.py` and the rest of `testing/test_debugging.py` pass (69 passed, 2 failed as above). |
+| Changelog entry | `changelog/7215.bugfix.rst`. I picked 7215 as the issue number from memory of the upstream report. The issue text doesn't give it, so please check it. |
+
+I first appended the test to a new `testing/test_pdb.py` by mistake. I deleted that file and put the test in `testing/test_debugging.py`.

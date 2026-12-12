@@ -1,0 +1,5 @@
+The task is complete. `omega0` now pretty-prints as `ω₀`, and `w0` still prints as `w₀`.
+
+The cause was the regex in `sympy/printing/conventions.py` that splits a symbol name into letters and trailing digits. It only matched ASCII letters, so names like `omega0` never got the digits turned into subscripts. I changed it to `r'^([^\W\d_]+)([0-9]+)$'`, which accepts any letter, including Greek ones.
+
+I ran the tests in `sympy/printing/pretty` and `sympy/printing/tests`: 966 passed, 81 skipped, 9 xfailed. I did not add a new test for the Greek-letter case.

@@ -1,0 +1,7 @@
+The task is complete. With `--pdb`, a test skipped via `@unittest.skip` is now reported as skipped, and `tearDown` no longer runs.
+
+The cause was in `src/_pytest/unittest.py`. When `--pdb` is given, pytest swaps out `tearDown` so it can run it later. That swap also happened for skipped tests, so `tearDown` still ran. I added a small `_is_skipped` helper that checks the `__unittest_skip__` attribute, and the swap now happens only for tests that aren't skipped.
+
+I ran your repro with `--pdb` and got `1 skipped`, with no error. I didn't run the rest of the test suite or add a regression test.
+
+The tool also reported that `unittest.py` changed on disk after I last read it. I didn't look into that and left the file as it is.

@@ -1,0 +1,5 @@
+I fixed the issue: `_collect_factor_and_dimension` now accepts equivalent dimensions in an addition. The task is complete.
+
+The change is in `sympy/physics/units/unitsystem.py`. The `Add` branch used to compare dimensions with `!=`. It now calls `self.get_dimension_system().equivalent_dims(dim, addend_dim)`, which compares dimensions by their base dependencies.
+
+Your reproduction script now returns `(-47.0000000000000, Dimension(acceleration*time))` instead of raising `ValueError`. The existing tests in `sympy/physics/units` pass (71 passed, 1 xfailed). I did not add a new test for this case.

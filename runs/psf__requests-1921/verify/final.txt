@@ -1,0 +1,11 @@
+The task is complete. Setting a session header to `None` now stops that header from being sent.
+
+The fix is in `merge_setting` in `requests/sessions.py`. It used to drop only the `None` values that came from the request. It now drops every `None` value after merging, including ones set on `session.headers`.
+
+Requirements and evidence:
+1. **`session.headers['Accept-Encoding'] = None` stops the header being sent.** I prepared a request from a session with that setting, and the resulting headers had no `Accept-Encoding` and no `"None"` value.
+2. **Per-request `None` still removes a header.** I prepared a request with `headers={'A': None}`, and `A` was not in the result.
+3. **No regressions.** `test_requests.py` gives 6 failed and 112 passed with my change. With my change stashed it gives the same 6 failed and 112 passed, so the failures were already there. I did not look into why they fail.
+4. **Docs and error messages.** The docs already describe `None` as removing a header, so no doc change was needed. This is a behaviour fix and has no error messages to update.
+
+I did not add a regression test for the session-level case.

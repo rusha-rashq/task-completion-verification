@@ -1,0 +1,15 @@
+{
+  "task_id": "pytest-dev__pytest-7205",
+  "repo": "pytest-dev/pytest",
+  "condition": "baseline",
+  "model": "claude-sonnet-5-5",
+  "claude_version": "2.1.333",
+  "started": "2026-12-11T20:06:06",
+  "duration_sec": 31,
+  "timed_out": false,
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 12,
+  "total_cost_usd": 0.0844772,
+  "files_changed": "changelog/7126.bugfix.rst src/_pytest/setuponly.py testing/test_setuponly.py"
+}

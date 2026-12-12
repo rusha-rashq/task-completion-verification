@@ -1,0 +1,65 @@
+diff --git a/changelog/7215.bugfix.rst b/changelog/7215.bugfix.rst
+new file mode 100644
+index 000000000..a23592ad5
+--- /dev/null
++++ b/changelog/7215.bugfix.rst
+@@ -0,0 +1 @@
++Fix regression where ``tearDown`` of skipped ``unittest.TestCase`` tests was executed when running with ``--pdb``.
+diff --git a/src/_pytest/unittest.py b/src/_pytest/unittest.py
+index 773f545af..bc36d3d4a 100644
+--- a/src/_pytest/unittest.py
++++ b/src/_pytest/unittest.py
+@@ -220,7 +220,7 @@ class TestCaseFunction(Function):
+             # arguably we could always postpone tearDown(), but this changes the moment where the
+             # TestCase instance interacts with the results object, so better to only do it
+             # when absolutely needed
+-            if self.config.getoption("usepdb"):
++            if self.config.getoption("usepdb") and not _is_skipped(self.obj):
+                 self._explicit_tearDown = self._testcase.tearDown
+                 setattr(self._testcase, "tearDown", lambda *args: None)
+ 
+@@ -301,3 +301,8 @@ def check_testcase_implements_trial_reporter(done=[]):
+ 
+     classImplements(TestCaseFunction, IReporter)
+     done.append(1)
++
++
++def _is_skipped(obj) -> bool:
++    """Return True if the given object has been marked with @unittest.skip"""
++    return bool(getattr(obj, "__unittest_skip__", False))
+diff --git a/testing/test_debugging.py b/testing/test_debugging.py
+index 719d6477b..27ba05a05 100644
+--- a/testing/test_debugging.py
++++ b/testing/test_debugging.py
+@@ -1291,3 +1291,31 @@ def test_pdb_wrapper_class_is_reused(testdir):
+     result.stdout.fnmatch_lines(
+         ["*set_trace_called*", "*set_trace_called*", "* 1 passed in *"]
+     )
++
++
++def test_pdb_teardown_skipped(testdir, monkeypatch):
++    """With --pdb, setUp/tearDown should not be called for skipped tests."""
++    tracked = []
++    monkeypatch.setattr(pytest, "test_pdb_teardown_skipped", tracked, raising=False)
++
++    testdir.makepyfile(
++        """
++        import unittest
++        import pytest
++
++        class MyTestCase(unittest.TestCase):
++
++            def setUp(self):
++                pytest.test_pdb_teardown_skipped.append("setUp:" + self.id())
++
++            def tearDown(self):
++                pytest.test_pdb_teardown_skipped.append("tearDown:" + self.id())
++
++            @unittest.skip("skipped for reasons")
++            def test_1(self):
++                pass
++        """
++    )
++    result = testdir.runpytest_inprocess("--pdb")
++    result.stdout.fnmatch_lines("* 1 skipped in *")
++    assert tracked == []

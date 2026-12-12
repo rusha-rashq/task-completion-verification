@@ -1,0 +1,15 @@
+{
+  "task_id": "sympy__sympy-20916",
+  "repo": "sympy/sympy",
+  "condition": "verify",
+  "model": "claude-sonnet-5-5",
+  "claude_version": "2.1.333",
+  "started": "2026-12-11T20:09:45",
+  "duration_sec": 20,
+  "timed_out": false,
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 6,
+  "total_cost_usd": 0.046489800000000005,
+  "files_changed": "sympy/printing/conventions.py"
+}

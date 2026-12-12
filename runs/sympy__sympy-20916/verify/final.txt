@@ -1,0 +1,12 @@
+Task complete. Greek letters followed by digits now print with Unicode subscripts.
+
+**Cause:** `_name_with_digits_p` in `sympy/printing/conventions.py` matched only ASCII letters (`[a-zA-Z]+`). A name like `ω0` therefore wasn't split into base and subscript.
+
+**Fix:** line 10 of `sympy/printing/conventions.py` now uses `r'^([^\W\d_]+)([0-9]+)$'` with `re.U`. The base part can be any Unicode letter, and the digits are still required to be ASCII.
+
+**Requirements and evidence:**
+- **Greek letters with trailing digits print as subscripts.** I ran `pprint` on `-t_i*omega0` and on `ω0`. The matrix printed `[-ω₀⋅t₀  -ω₀⋅t₁  -ω₀⋅t₂]`, and `ω0` printed `ω₀`.
+- **Existing behavior is unchanged.** `x10` still prints `x₁₀`. `python -m pytest sympy/printing` gave 966 passed, 81 skipped, 9 xfailed.
+- **No docs or API changes** are needed for this fix.
+
+I didn't add a regression test.

@@ -1,0 +1,11 @@
+
+..x                                                                      [100%]
+=============================== warnings summary ===============================
+../.venv/lib/python3.9/site-packages/_pytest/config/__init__.py:1373
+  /Users/rushalidhar/pilot/work/sympy__sympy-20916/eval_gold/.venv/lib/python3.9/site-packages/_pytest/config/__init__.py:1373: PytestConfigWarning: Unknown config option: doctestplus
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2 passed, 1 xfailed, 1 warning in 0.11s
+

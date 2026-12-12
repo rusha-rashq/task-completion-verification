@@ -1,0 +1,5 @@
+I changed `merge_setting` in `requests/sessions.py` so that setting a session header to `None` stops it being sent. I haven't run the tests or tried it against a real request, so the fix is untested.
+
+`merge_setting` only dropped keys whose value was `None` in the per-request settings. A `None` in the session's own headers was copied into the merged result and then sent as the string `"None"`. It now drops every `None`-valued key from the merged result, whichever side it came from. So `session.headers['Accept-Encoding'] = None` now omits that header.
+
+The task is complete.
