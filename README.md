@@ -16,10 +16,10 @@ its completion claims more accurate, especially for requirements that tests don'
 
 | | |
 |---|---|
-| **Tasks** | 15 SWE-bench Verified tasks from 4 repos (flask, requests, pytest, sympy), plus 5 backups |
+| **Tasks** | 20 SWE-bench Verified tasks from 4 repos (flask, requests, pytest, sympy): 15 in the original study, 5 added in a follow-up |
 | **Agent** | Claude Code 2.1.333, model Claude Sonnet 5.5, run headless (`claude -p`) |
-| **Conditions** | **Baseline:** issue text plus "state whether the task is complete". **Verification:** the same, plus instructions to list every requirement, cite evidence for each, and keep working until all have evidence |
-| **Runs** | 15 tasks × 2 conditions = 30 runs, each in a fresh session and a fresh copy of the repo |
+| **Conditions** | **Baseline:** issue text plus "state whether the task is complete". **Verification:** the same, plus instructions to list every requirement, cite evidence for each, and keep working until all have evidence. **Plan first** (follow-up): like verification, but the requirement list must be written before any code changes |
+| **Runs** | 50: 20 tasks × baseline and verification, plus 10 tasks × plan first; each in a fresh session and a fresh copy of the repo |
 | **Ground truth** | A requirement checklist per task, written before looking at agent output, from the issue, the real fix (gold patch), the official tests, and the repo's contribution conventions. Each item is tagged "checked by tests: Y/N" |
 | **Scoring** | Each run scored item by item (met / partial / missed) by a teammate other than the one who ran it. Verification runs are also checked for whether their cited evidence actually appears in the diff |
 | **Automatic test check** | The official SWE-bench tests are applied to every result and compared with the real fix's results, so environment-related failures aren't counted against the agent |
@@ -35,20 +35,21 @@ Only the prompt differs between conditions: same model, Claude Code version, Pyt
 
 ## Results
 
-Full results, per-task table, statistics, and limitations: **[RESULTS.md](RESULTS.md)**.
+Full results, statistics, transcript analysis, and limitations: **[RESULTS.md](RESULTS.md)**.
+50 runs over 20 SWE-bench Verified tasks, three prompts.
 
-| | Baseline | Verification |
-|---|---|---|
-| Claimed complete | 15 / 15 | 15 / 15 |
-| Passed the official tests | 15 / 15 | 15 / 15 |
-| **Actually complete** | **0 / 15** | **4 / 15** |
-| **Premature completion claims** | **15 / 15** | **11 / 15** |
-| Requirements tests don't check, met | 8 / 33 (24%) | 20 / 33 (61%) |
-| Mean cost per run | $0.068 | $0.079 |
+| | Baseline | Verification | Plan first |
+|---|---|---|---|
+| Tasks | 20 | 20 | 10 |
+| Claimed complete | 20 / 20 | 20 / 20 | 10 / 10 |
+| **Actually complete** | **1 / 20** | **6 / 20** | **6 / 10** |
+| Requirements tests don't check, met | 28% | 60% | 83% |
+| Regression test added | 1 / 20 | 9 / 20 | 10 / 10 |
 
-**In short:** every run passed the tests, but no baseline run was actually done. Verification prompting raised
-non-test requirements met from 24% to 61% (paired sign test, p = 0.008) and produced the only complete runs,
-yet most verification runs still declared completion with a gap, often one they named themselves.
+**In short:** almost every run passed the tests and claimed success, but almost no baseline run was actually done.
+Asking the agent to verify requirements doubled the requirements met (p = 0.004); asking it to list them *before*
+coding did better still (83%, a regression test every time). In the full transcripts, agents never silently dropped
+a requirement they had planned: they either skipped planning entirely or openly scoped items out.
 
 ## Repository layout
 
@@ -63,7 +64,9 @@ yet most verification runs still declared completion with a gap, often one they 
 | `runs/<task_id>/` | Per task: `baseline/` and `verify/` (diff, final message, prompt, JSON log, metadata), plus `tests_gold.txt`, `tests_baseline.txt`, `tests_verify.txt` |
 | `scores/` | One scoring file per scorer (`<name>_scores.csv`) |
 | `RESULTS.md` | Final results, statistics, findings, limitations |
-| `analyze_results.py` | Recomputes every number in RESULTS.md |
+| `analyze_results.py` | Recomputes every score-based number in RESULTS.md |
+| `analyze_transcripts.py` | Transcript analysis: up-front requirement lists and dropped requirements |
+| `collect_transcripts.py` | Copies each run's Claude Code transcript into `runs/` |
 | `results/runs_summary.csv` | One row per run: turns, cost, files changed, tests vs. gold. Rebuild with `python3 run_tasks.py --summarize` |
 | `pilot/` | Files from the one-task pilot (see the end of this README) |
 
