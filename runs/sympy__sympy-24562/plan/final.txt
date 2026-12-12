@@ -1,0 +1,9 @@
+The task is complete. `Rational('0.5', '100')` now returns `1/200`, the same as `Rational(0.5, 100)`.
+
+**Cause:** In `Rational.__new__`, a non-integer `p` was converted first, and then the code ran `q *= p.q`. When `q` was still a string, that was string repetition: `'100' * 2` gave `'100100'`.
+
+**Requirements and evidence:**
+1. **Correct value for string inputs.** `sympy/core/numbers.py`, around line 1628, now converts both `p` and `q` to `Rational` before multiplying. Running `Rational('0.5','100')` printed `1/200`.
+2. **Compatibility with existing behavior.** Other input mixes still give the same results: `Rational('1/2','3')` is `1/6`, `Rational(3,'4')` is `3/4`, `Rational(Integer(3),Integer(6))` is `1/2`, and `Rational(1,Rational(1,2))` is `2`. `test_numbers.py` and `test_sympify.py` gave 151 passed, 6 skipped, 3 xfailed.
+3. **Regression test.** I added `test_issue_24543` in `sympy/core/tests/test_numbers.py`. It checks that `Rational(p, q)` equals `Rational(str(p), str(q))` for `'1.5'`, `1.5` and `2` as each argument. It also checks the issue's own example. The test passes.
+4. **Docs and error messages.** None needed, since no API, documentation or message changed. I did not add the `test_issue_24543` number to anything beyond the test name, and I didn't check that it matches the real upstream issue number.

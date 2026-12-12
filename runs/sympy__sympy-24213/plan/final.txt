@@ -1,0 +1,13 @@
+The task is complete. `_collect_factor_and_dimension` now accepts addends whose dimensions are equivalent, so the issue's example no longer raises.
+
+I made one code change in `sympy/physics/units/unitsystem.py`, in the `Add` branch. The check `dim != addend_dim` is now `not self.get_dimension_system().equivalent_dims(dim, addend_dim)`.
+
+| Requirement | Evidence |
+|---|---|
+| The issue's example (`a1*t1 + v1`) works | I ran the issue's script. It returns `(-47.0000000000000, Dimension(acceleration*time))` instead of raising `ValueError`. |
+| Truly mismatched dimensions still raise the same error | I did not test this directly. The `ValueError` and its message are unchanged, and it is only skipped when the dimensional dependencies are equal. `equivalent_dims` compares those dependencies. |
+| Existing behavior is preserved | `pytest sympy/physics/units` gives 71 passed and 1 xfailed. |
+| Regression test added | I added `test_issue_24211` in `sympy/physics/units/tests/test_quantities.py`. It passes (33 passed, 1 xfailed in that file). |
+| Documentation or API changes | None were needed, because the change is internal and no signatures changed. |
+
+The test uses `length / time` and `acceleration * time`, not the issue's `units.velocity`. I left out a negative test for mismatched dimensions.

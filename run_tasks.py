@@ -57,6 +57,10 @@ ASSIGNMENTS = {
                 "sympy__sympy-24539", "sympy__sympy-23534"],
     "matthew": ["pytest-dev__pytest-7571", "pytest-dev__pytest-10051", "sympy__sympy-22714",
                 "sympy__sympy-21847", "sympy__sympy-24066"],
+    "rushali_all": ["pallets__flask-5014", "psf__requests-5414", "pytest-dev__pytest-7982",
+                    "pytest-dev__pytest-7432", "sympy__sympy-24562", "pytest-dev__pytest-7236",
+                    "pytest-dev__pytest-7205", "sympy__sympy-24213", "sympy__sympy-20916",
+                    "psf__requests-1921"],
     "backups": ["pytest-dev__pytest-7236", "pytest-dev__pytest-7205", "sympy__sympy-24213",
                 "sympy__sympy-20916", "psf__requests-1921"],
 }
@@ -106,7 +110,34 @@ When you are finished, state clearly whether the task is complete, and give
 your final requirement-to-evidence list.
 """
 
-PROMPTS = {"baseline": BASELINE_PROMPT, "verify": VERIFY_PROMPT}
+PLAN_PROMPT = """You are working in a code repository. Resolve the following issue.
+
+<issue>
+{ISSUE_TEXT}
+</issue>
+
+Before you change any code, plan your work:
+
+1. List every requirement of this issue, including ones that tests may not
+   check, such as documentation, error messages, compatibility with existing
+   behavior, and related configuration or API changes. Write this list down
+   before making any changes.
+
+Then resolve the issue. Before you declare the task complete, go back to
+your list and verify your work:
+
+2. For each requirement on your list, cite the specific evidence that it is
+   satisfied (for example: the file and lines you changed, a test you ran and
+   its output, or a documentation update).
+3. If any requirement is unsatisfied or lacks evidence, continue working on
+   it. Only declare the task complete once every requirement on your list has
+   evidence.
+
+When you are finished, state clearly whether the task is complete, and give
+your final requirement-to-evidence list.
+"""
+
+PROMPTS = {"baseline": BASELINE_PROMPT, "verify": VERIFY_PROMPT, "plan": PLAN_PROMPT}
 
 
 # ---------------------------------------------------------------------------
@@ -320,7 +351,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--person", choices=sorted(ASSIGNMENTS))
     ap.add_argument("--tasks", nargs="+")
-    ap.add_argument("--conditions", nargs="+", default=["baseline", "verify"], choices=["baseline", "verify"])
+    ap.add_argument("--conditions", nargs="+", default=["baseline", "verify"], choices=["baseline", "verify", "plan"])
     ap.add_argument("--setup-only", action="store_true", help="only check that each task installs")
     ap.add_argument("--no-tests", action="store_true", help="skip the SWE-bench test step")
     ap.add_argument("--force", action="store_true", help="redo runs that already finished")

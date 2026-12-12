@@ -1,0 +1,15 @@
+{
+  "task_id": "pytest-dev__pytest-7432",
+  "repo": "pytest-dev/pytest",
+  "condition": "plan",
+  "model": "claude-sonnet-5-5",
+  "claude_version": "2.1.333",
+  "started": "2026-12-11T20:22:16",
+  "duration_sec": 35,
+  "timed_out": false,
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 11,
+  "total_cost_usd": 0.09296890000000001,
+  "files_changed": "changelog/7392.bugfix.rst src/_pytest/skipping.py testing/test_skipping.py"
+}

@@ -1,0 +1,15 @@
+The task is complete: with `--pdb`, `tearDown` is no longer run on skipped unittest tests.
+
+**Requirements:**
+1. Skipped tests must not run `tearDown` under `--pdb`. This covers both method-level and class-level `@unittest.skip`.
+2. Existing `--pdb` behaviour for non-skipped tests must stay the same.
+3. Add a regression test.
+4. Add a changelog entry.
+
+**Evidence:**
+- **Requirement 1:**
+  - **Change:** `src/_pytest/unittest.py` now postpones `tearDown` only if neither the test method nor the test case class is marked `__unittest_skip__`. I added a small `_is_skipped` helper at the end of the file for this.
+  - **Repro:** I ran your example plus a class-skipped variant with `pytest --pdb`. Both reported `2 skipped in 0.34s`, with no error and no pdb prompt.
+- **Requirement 2:** The `tearDown` postponement for non-skipped tests is untouched. `testing/test_unittest.py` passes in full (51 passed, 9 skipped).
+- **Requirement 3:** I added `test_pdb_teardown_skipped` to `testing/test_unittest.py`. It checks that neither `setUp` nor `tearDown` is called and that the run reports `1 skipped`. It passes, but I haven't confirmed it fails without the fix.
+- **Requirement 4:** `changelog/7236.bugfix.rst` describes the regression fix.

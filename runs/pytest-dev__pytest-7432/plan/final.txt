@@ -1,0 +1,9 @@
+The task is complete: `--runxfail` no longer changes where `@pytest.mark.skip` and `skipif` skips are reported.
+
+The cause was in `pytest_runtest_makereport` in `src/_pytest/skipping.py`. The `elif item.config.option.runxfail: pass` branch came before the branch that rewrites the skip location. With `--runxfail`, the rewrite never ran, so the location pointed into `skipping.py`. I moved the skip-location branch ahead of the `runxfail` one.
+
+Requirement → evidence:
+1. **Skip location correct with `--runxfail`.** The new test `test_skip_location_with_runxfail` in `testing/test_skipping.py` covers both with and without `--runxfail`, and both pass with the fix. With the `src` change stashed, the `--runxfail` case fails and the plain case passes, so the test does catch the bug.
+2. **No regression for xfail or other behaviour.** The whole of `testing/test_skipping.py` passes: 79 passed. I did not run the wider test suite.
+3. **Changelog.** I added `changelog/7392.bugfix.rst`. I took 7392 from the test docstring and did not check it against the issue tracker, so confirm the number.
+4. **Docs and error messages.** None needed. This is an internal reporting fix with no API or option change.

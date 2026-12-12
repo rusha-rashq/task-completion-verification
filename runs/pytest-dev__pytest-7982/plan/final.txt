@@ -1,0 +1,10 @@
+The task is complete. Symlinked directories are collected again.
+
+| Requirement | Evidence |
+|---|---|
+| Remove `follow_symlinks=False` so symlinked directories are followed | `src/_pytest/pathlib.py:561` now reads `entry.is_dir()`. |
+| Regression test | I added `test_collect_symlink_dir` to `testing/test_collection.py`. It fails with the source change stashed and passes with it. |
+| No regressions | The full `testing/test_collection.py` run gave 79 passed and 1 xfailed. |
+| Changelog entry | I added `changelog/7981.bugfix.rst`. |
+
+I guessed the number 7981 for the changelog file because the issue doesn't give one. Rename it if the actual issue or PR number differs.

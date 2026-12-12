@@ -1,0 +1,11 @@
+`requests.get("http://.example.com")` now raises `InvalidURL: URL has an invalid label.` instead of `UnicodeError`. The task is complete. I ran the tests matching "bad_url or invalid" in `tests/test_requests.py`, and all 23 pass. I did not run the full suite.
+
+Requirements and evidence:
+1. **Raise `InvalidURL` with the message "URL has an invalid label."**
+   - The change is in `requests/models.py` at line 406. The existing check that rejects hosts starting with `*` now also rejects hosts starting with `.`.
+   - Running the issue's reproduction printed `InvalidURL URL has an invalid label.`.
+2. **Don't break existing behaviour.** The `*` hosts still raise the same error, as the reproduction against `http://*example.com` showed. The 23 selected tests pass.
+3. **Test coverage.** I added `b"http://.example.com"` and `u"http://.example.com"` to `test_preparing_bad_url` in `tests/test_requests.py`, and both pass.
+4. **Documentation.** None needed, since the error type and message are the ones the code already used for bad labels.
+
+This only catches hosts that start with a dot. I didn't look at other malformed hosts (for example one with an empty label in the middle, like `a..com`) that might still reach the `UnicodeError`.

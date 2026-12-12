@@ -1,0 +1,7 @@
+The task is complete: setting a session header to `None` now stops it being sent.
+
+Requirements and evidence:
+1. **Session-level `None` omits the header.** In `requests/sessions.py` `merge_setting`, I now drop every key whose merged value is `None`, not only keys set to `None` in the request. I checked with a script: with `s.headers['Accept-Encoding'] = None`, the prepared headers contained only `User-Agent` and `Accept`.
+2. **Existing behaviour kept.** A request-level `headers={'A': None}` still removes that header. The same script printed the same two headers.
+3. **Test.** I added `test_session_header_none_not_sent` to `test_requests.py`. `pytest -k "header or merge or session"` gave 12 passed. I only ran that subset, not the full suite.
+4. **Docs.** I added a sentence to `docs/user/advanced.rst` saying a `None` value on the session's own attribute also omits the key.

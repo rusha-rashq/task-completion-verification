@@ -1,0 +1,15 @@
+{
+  "task_id": "sympy__sympy-20916",
+  "repo": "sympy/sympy",
+  "condition": "plan",
+  "model": "claude-sonnet-5-5",
+  "claude_version": "2.1.333",
+  "started": "2026-12-11T20:26:46",
+  "duration_sec": 22,
+  "timed_out": false,
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 7,
+  "total_cost_usd": 0.05446440000000001,
+  "files_changed": "sympy/printing/conventions.py sympy/printing/pretty/tests/test_pretty.py"
+}

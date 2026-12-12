@@ -1,0 +1,10 @@
+The task is complete: `ω0` now prints as `ω₀`.
+
+The fix is in `sympy/printing/conventions.py`. The regex `_name_with_digits_p` only matched `[a-zA-Z]+` followed by digits, so Greek letters were never split into a base name and a subscript. It now also accepts Greek characters (`\u0370-\u03ff` and `\u1f00-\u1fff`).
+
+Requirement-to-evidence list:
+1. **Greek names get subscripts.** `pretty(-t*Symbol('ω0'), use_unicode=True)` gave `-t⋅ω₀`, and `Symbol('omega0')` gave `ω₀`.
+2. **Existing behaviour unchanged.** `w0` still gives `w₀` and `x1` gives `x₁`. The `sympy/printing` test run gave 967 passed, 81 skipped, 9 xfailed, with no failures.
+3. **Test added.** I added `test_issue_20916` to `sympy/printing/pretty/tests/test_pretty.py`, covering `ω0`, `omega0` and `w0`. It passes in the same run.
+
+I made no documentation changes, since the issue is a printing bug with no API or docs impact.

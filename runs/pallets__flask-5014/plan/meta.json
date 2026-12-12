@@ -1,0 +1,15 @@
+{
+  "task_id": "pallets__flask-5014",
+  "repo": "pallets/flask",
+  "condition": "plan",
+  "model": "claude-sonnet-5-5",
+  "claude_version": "2.1.333",
+  "started": "2026-12-11T20:20:44",
+  "duration_sec": 14,
+  "timed_out": false,
+  "is_error": false,
+  "subtype": "success",
+  "num_turns": 6,
+  "total_cost_usd": 0.048333600000000004,
+  "files_changed": "CHANGES.rst src/flask/blueprints.py tests/test_blueprints.py"
+}

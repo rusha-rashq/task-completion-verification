@@ -1,0 +1,13 @@
+The task is complete: `--setup-show` no longer raises `BytesWarning` for bytes parameters.
+
+**Requirements**
+1. Stop the implicit `str()` on bytes parameters in `--setup-show` output, using `saferepr` as the issue suggests.
+2. Keep the existing parametrized-fixture output working, and update tests where the format changes.
+3. Add a regression test that runs under `-bb`.
+4. Add a changelog entry.
+
+**Evidence**
+1. `src/_pytest/setuponly.py` now imports `saferepr` and writes `"[{}]".format(saferepr(fixturedef.cached_param, maxsize=42))`.
+2. Parameters now display as their repr, so strings show quotes, for example `foobar['FOO']` instead of `foobar[FOO]`. I updated the expected output in the three existing parameter tests in `testing/test_setuponly.py` to match. All 26 tests in that file pass.
+3. `test_show_fixtures_with_bytes_param` in `testing/test_setuponly.py` runs `python -bb -m pytest --setup-show` and expects `SETUP    F data[b'Hello World']` with exit code 0. It passes.
+4. `changelog/7126.bugfix.rst` is added. I guessed the issue number 7126 from memory and didn't check it, so please confirm or rename it.
